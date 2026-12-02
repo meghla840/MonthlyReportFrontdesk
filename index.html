@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monthly Visitor Report | Edu Abroad Limited</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{--navy:#1c3168;--blue:#2E3192;--mid:#4a6fd8;--sky:#8fa8ea;--tint:#eef3ff;--tint2:#dfe8ff;--ink:#14224a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',system-ui,sans-serif;background:var(--navy);color:var(--ink);min-height:100vh;padding:50px 16px 60px;position:relative;overflow-x:hidden}
+.bubbles{position:fixed;inset:0;pointer-events:none;z-index:0}
+.bubbles i{position:absolute;bottom:-120px;border-radius:50%;background:rgba(255,255,255,.07);animation:float linear infinite}
+@keyframes float{to{transform:translateY(-120vh) scale(1.2)}}
+.wrap{max-width:780px;margin:0 auto;position:relative;z-index:1}
+header{text-align:center;color:#fff;margin-bottom:34px;animation:pop .8s cubic-bezier(.3,1.6,.5,1) both}
+.logo{width:74px;height:74px;border-radius:26px;background:#fff;color:var(--blue);display:grid;place-items:center;margin:0 auto 16px;font:700 28px 'Fredoka';box-shadow:0 12px 0 rgba(255,255,255,.15);transform:rotate(-6deg)}
+header small{letter-spacing:3px;text-transform:uppercase;font-weight:800;font-size:12px;opacity:.75}
+header h1{font:600 clamp(30px,6vw,46px) 'Fredoka';margin-top:8px}
+.card{background:#fff;border-radius:34px;padding:30px 28px 28px;margin-bottom:26px;box-shadow:0 10px 0 var(--tint2),0 24px 40px rgba(0,0,0,.2);opacity:0;transform:translateY(40px) scale(.96);transition:.8s cubic-bezier(.3,1.5,.5,1)}
+.card.show{opacity:1;transform:none}
+.card h2{font:600 22px 'Fredoka';color:var(--blue);display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.ic{width:44px;height:44px;border-radius:16px;background:var(--blue);display:grid;place-items:center;flex:none;box-shadow:0 5px 0 var(--navy)}
+.ic svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:18px}
+label{display:block;font-weight:800;font-size:13px;color:#51608f;margin:0 0 7px 14px}
+.f{position:relative}
+.f .ic2{position:absolute;left:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:var(--tint2);display:grid;place-items:center}
+.f .ic2 svg{width:17px;height:17px;stroke:var(--blue);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+input,select{width:100%;padding:14px 18px 14px 52px;border:3px solid var(--tint2);border-radius:99px;font:700 16px 'Nunito';color:var(--ink);background:var(--tint);transition:.2s;appearance:none}
+input:focus,select:focus{outline:none;border-color:var(--mid);background:#fff;transform:scale(1.02);box-shadow:0 6px 0 var(--tint2)}
+input[readonly]{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:800}
+.actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+button{font:600 18px 'Fredoka';padding:16px 40px;border-radius:99px;border:0;cursor:pointer;transition:.2s}
+.primary{background:#fff;color:var(--navy);box-shadow:0 7px 0 var(--sky)}
+.primary:hover{transform:translateY(-3px);box-shadow:0 10px 0 var(--sky)}
+.primary:active{transform:translateY(5px);box-shadow:0 2px 0 var(--sky)}
+.ghost{background:transparent;color:#fff;border:3px solid rgba(255,255,255,.4)}
+.ghost:hover{background:rgba(255,255,255,.12)}
+@keyframes pop{from{opacity:0;transform:scale(.85) translateY(20px)}to{opacity:1;transform:none}}
+
+
+/* ---------- ANIMATIONS ---------- */
+.logo{animation:logoFloat 3.2s ease-in-out infinite}
+@keyframes logoFloat{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(6deg) translateY(-12px)}}
+header h1 span{display:inline-block;animation:letter 2.4s ease-in-out infinite}
+@keyframes letter{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-9px)}}
+#form .card:nth-child(odd){transform:translateX(-70px) scale(.95)}
+#form .card:nth-child(even){transform:translateX(70px) scale(.95)}
+#form .card.show{transform:none}
+#form .card.show:hover{transform:translateY(-6px)}
+.ic{animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(-8deg)}}
+.f:focus-within .ic2{animation:icpop .6s cubic-bezier(.3,1.8,.5,1) both;background:var(--blue)}
+.f:focus-within .ic2 svg{stroke:#fff}
+@keyframes icpop{0%{transform:scale(1)}40%{transform:scale(1.4) rotate(-15deg)}100%{transform:scale(1) rotate(0)}}
+input.pop{animation:numpop .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes numpop{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+.primary{position:relative;animation:pulse 2.2s infinite;overflow:visible}
+@keyframes pulse{0%{box-shadow:0 7px 0 var(--sky),0 0 0 0 rgba(255,255,255,.5)}70%,100%{box-shadow:0 7px 0 var(--sky),0 0 0 22px rgba(255,255,255,0)}}
+.primary:hover{animation:none}
+.sp{position:fixed;width:12px;height:12px;border-radius:50%;pointer-events:none;z-index:99}
+.waves{position:fixed;left:0;right:0;bottom:0;height:120px;pointer-events:none;z-index:0;overflow:hidden}
+.waves svg{position:absolute;bottom:0;left:0;width:200%;height:100%;animation:wave 14s linear infinite}
+.waves svg+svg{animation-duration:22s;animation-direction:reverse;opacity:.6}
+@keyframes wave{to{transform:translateX(-50%)}}
+.actions{animation:pop .8s .3s cubic-bezier(.3,1.6,.5,1) both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- PDF ---------- */
+.rp{width:794px;height:1123px;background:#eef3ff;font-family:'Nunito',sans-serif;color:#14224a;position:relative;overflow:hidden}
+.rp-head{background:#1c3168;color:#fff;padding:44px 50px 78px;position:relative;overflow:hidden;height:250px}
+.rp-head .b{position:absolute;border-radius:50%;background:#fff;opacity:.08}
+.rp-head .lg{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:18px;background:#fff;color:#2E3192;font:700 20px 'Fredoka';transform:rotate(-6deg);vertical-align:middle;margin-right:14px}
+.rp-head small{font-weight:800;letter-spacing:3.5px;text-transform:uppercase;font-size:12px;opacity:.85;vertical-align:middle}
+.rp-head h1{font:600 42px 'Fredoka';margin:18px 0 14px;position:relative}
+.rp-pill{display:inline-block;background:#fff;color:#1c3168;font:600 16px 'Fredoka';padding:8px 24px;border-radius:99px;position:relative}
+.rp-by{font-size:13px;font-weight:700;opacity:.85;margin-left:14px;position:relative}
+.rp-wave{position:absolute;left:0;bottom:-1px;width:794px;height:60px}
+.rp-hero{display:flex;gap:16px;padding:0 50px;margin-top:-18px;position:relative}
+.rp-hero div{flex:1;border-radius:30px;padding:20px 20px 18px;background:#2E3192;color:#fff;box-shadow:0 8px 0 #1c3168}
+.rp-hero div.w{background:#fff;color:#1c3168;box-shadow:0 8px 0 #dfe8ff}
+.rp-hero div.m{background:#4a6fd8;box-shadow:0 8px 0 #2E3192}
+.rp-hero small{font-weight:800;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;opacity:.85;display:block}
+.rp-hero b{font:600 40px 'Fredoka';line-height:1.15;display:block;margin-top:4px}
+.rp-card{margin:30px 50px 0;background:#fff;border-radius:34px;padding:24px 28px;box-shadow:0 8px 0 #dfe8ff}
+.rp-card h3{font:600 20px 'Fredoka';color:#2E3192;margin-bottom:16px}
+.rp-flex{display:flex;gap:28px;align-items:center}
+.rp-don{position:relative;width:200px;height:200px;flex:none}
+.rp-don .ctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rp-don .ctr b{font:600 36px 'Fredoka';color:#1c3168;line-height:1}
+.rp-don .ctr span{font-weight:800;font-size:11px;letter-spacing:1px;color:#6b7aa6;text-transform:uppercase;margin-top:4px}
+.rp-leg{flex:1}
+.rp-row{display:flex;align-items:center;gap:12px;background:#eef3ff;border-radius:99px;padding:7px 8px 7px 8px;margin-bottom:9px}
+.rp-dot{width:30px;height:30px;border-radius:50%;flex:none}
+.rp-row .l{font-weight:800;font-size:14px;flex:1}
+.rp-row .p{font-weight:700;font-size:12px;color:#6b7aa6}
+.rp-row .n{min-width:40px;text-align:center;background:#1c3168;color:#fff;font:600 15px 'Fredoka';border-radius:99px;padding:3px 12px}
+.rp-chips{display:flex;gap:14px}
+.rp-chips div{flex:1;background:#eef3ff;border-radius:26px;padding:14px 18px;font-weight:800;font-size:12.5px;color:#51608f;text-align:center}
+.rp-chips div.d{background:#2E3192;color:#fff}
+.rp-chips b{display:block;font:600 30px 'Fredoka';color:#1c3168;line-height:1.2}
+.rp-chips div.d b{color:#fff}
+.rp-foot{position:absolute;left:0;right:0;bottom:0;background:#1c3168;color:#fff;padding:16px 50px;display:flex;justify-content:space-between;font-weight:800;font-size:12px;letter-spacing:.6px}
+</style>
+</head>
+<body>
+<div class="bubbles" id="bubbles"></div>
+<div class="waves"><svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 60 Q150 10 300 60 T600 60 T900 60 T1200 60 V120 H0Z" fill="rgba(74,111,216,.35)"/></svg><svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 70 Q150 30 300 70 T600 70 T900 70 T1200 70 V120 H0Z" fill="rgba(143,168,234,.3)"/></svg></div>
+<div class="wrap">
+  <header>
+    <div class="logo">EA</div>
+    <small>Edu Abroad Limited</small>
+    <h1>Monthly Visitor Report</h1>
+  </header>
+  <div id="form"></div>
+  <div class="actions">
+    <button class="primary" id="dl">Download PDF</button>
+    <button class="ghost" id="reset">Reset</button>
+  </div>
+</div>
+
+<script>
+const I={
+ cal:'<rect x="3" y="5" width="18" height="16" rx="4"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+ eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+ plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+ cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 2 3 3 6 3s6-1 6-3v-5"/>',
+ badge:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M9 6V4h6v2M3 12h18"/>',
+ people:'<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M16 14.5c3 0 6 1.5 6 4.5"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24">${I[k]}</svg>`;
+const M=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const $=id=>document.getElementById(id);
+const n=id=>Math.max(0,parseInt($(id).value)||0);
+const num=(id,label,ic,ro)=>`<div class="f"><label ${id==='prev'?'id="prevLabel"':''}>${label}</label><span class="ic2">${svg(ic)}</span><input type="number" min="0" id="${id}" ${ro?'readonly value="0"':'placeholder="0"'}></div>`;
+const sec=(t,ic,body)=>`<div class="card"><h2><span class="ic">${svg(ic)}</span>${t}</h2><div class="grid">${body}</div></div>`;
+$('form').innerHTML=
+ sec('Reporting Period','cal',
+  `<div class="f"><label>Report Month</label><span class="ic2">${svg('cal')}</span><select id="month"></select></div>
+   <div class="f"><label>Year</label><span class="ic2">${svg('cal')}</span><input type="number" id="year" min="2020" max="2100"></div>
+   <div class="f"><label>Prepared By</label><span class="ic2">${svg('user')}</span><input type="text" id="by" placeholder="Your name"></div>`)+
+ sec('Visit Totals','eye',num('total','Total Visits (this month)','eye')+num('prev','Total Visits (last month)','clock'))+
+ sec('EB3 Clients','star',num('ebNew','EB3 New Clients','plus')+num('ebOld','EB3 Previous Clients','clock')+num('ebTotal','EB3 Total','star',true))+
+ sec('Other Visitors','people',num('student','Student Department Clients','cap')+num('malta','Malta Skill Pass Clients','badge')+num('guest','Normal Guests','people')+num('b2b','B2B Clients','link'));
+
+for(let i=0;i<14;i++){const b=document.createElement('i'),s=30+Math.random()*90;
+ b.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${14+Math.random()*18}s;animation-delay:${-Math.random()*20}s`;$('bubbles').appendChild(b)}
+
+const now=new Date();
+$('month').innerHTML=M.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
+$('month').value=now.getMonth();$('year').value=now.getFullYear();
+const prevName=()=>{const m=+$('month').value,y=+$('year').value;return m===0?`${M[11]} ${y-1}`:`${M[m-1]} ${y}`};
+const curName=()=>`${M[$('month').value]} ${$('year').value}`;
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ebShown=0,ebTimer;
+function countEb(to){clearInterval(ebTimer);const el=$('ebTotal'),from=ebShown;if(from===to)return;let k=0;
+  ebTimer=setInterval(()=>{k++;ebShown=Math.round(from+(to-from)*k/10);el.value=ebShown;if(k>=10){clearInterval(ebTimer);ebShown=to}},35);
+  el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+function update(){countEb(n('ebNew')+n('ebOld'));$('prevLabel').textContent=`Total Visits (${prevName()})`}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',update));update();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target)}}),{threshold:.1});
+document.querySelectorAll('.card').forEach(c=>io.observe(c));
+$('reset').onclick=()=>{document.querySelectorAll('input[type=number]:not([readonly]),#by').forEach(i=>i.value='');$('month').value=now.getMonth();$('year').value=now.getFullYear();update()};
+
+function donut(items,base){
+  const r=76,C=2*Math.PI*r;let off=0;
+  const segs=items.map(it=>{const len=base?Math.max(0,it.v/base*C-(it.v?3:0)):0;
+    const s=`<circle cx="100" cy="100" r="${r}" fill="none" stroke="${it.c}" stroke-width="30" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)"/>`;off+=base?it.v/base*C:0;return s}).join('');
+  return `<svg width="200" height="200" viewBox="0 0 200 200"><circle cx="100" cy="100" r="${r}" fill="none" stroke="#eef3ff" stroke-width="30"/>${segs}</svg>`;
+}
+
+$('dl').onclick=async()=>{
+  const btn=$('dl');sparkle(btn);btn.textContent='Preparing…';
+  const t=n('total'),p=n('prev'),eb=n('ebNew')+n('ebOld');
+  const items=[
+    {l:'EB3 Clients',v:eb,c:'#1c3168'},
+    {l:'Student Department',v:n('student'),c:'#2E3192'},
+    {l:'Malta Skill Pass',v:n('malta'),c:'#4a6fd8'},
+    {l:'Normal Guests',v:n('guest'),c:'#8fa8ea'},
+    {l:'B2B Clients',v:n('b2b'),c:'#c5d3f7'}];
+  const sum=items.reduce((a,b)=>a+b.v,0),base=t||sum;
+  const pc=v=>base?(v/base*100).toFixed(1)+'%':'0%';
+  const g=p?((t-p)/p*100):null;
+  const gTxt=g===null?'–':(g>=0?'+':'')+g.toFixed(1)+'%';
+  const rows=items.map(i=>`<div class="rp-row"><span class="rp-dot" style="background:${i.c}"></span><span class="l">${i.l}</span><span class="p">${pc(i.v)}</span><span class="n">${i.v}</span></div>`).join('');
+  const bub=[[-40,-60,200],[560,120,120],[300,10,70],[690,-30,90]].map(b=>`<div class="b" style="left:${b[0]}px;top:${b[1]}px;width:${b[2]}px;height:${b[2]}px"></div>`).join('');
+  const el=document.createElement('div');el.className='rp';
+  el.innerHTML=`
+   <div class="rp-head">${bub}
+     <div><span class="lg">EA</span><small>Edu Abroad Limited</small></div>
+     <h1>Monthly Visitor Report</h1>
+     <span class="rp-pill">${curName()}</span>${$('by').value?`<span class="rp-by">by ${esc($('by').value)}</span>`:''}
+     <svg class="rp-wave" viewBox="0 0 794 60" preserveAspectRatio="none"><path d="M0 30 Q 100 0 200 30 T 400 30 T 600 30 T 794 30 V60 H0Z" fill="#eef3ff"/></svg>
+   </div>
+   <div class="rp-hero">
+     <div><small>Total Visits</small><b>${t}</b></div>
+     <div class="w"><small>${prevName()}</small><b>${p}</b></div>
+     <div class="m"><small>Growth</small><b>${gTxt}</b></div>
+   </div>
+   <div class="rp-card"><h3>Visitor Breakdown</h3>
+     <div class="rp-flex">
+       <div class="rp-don">${donut(items,base)}<div class="ctr"><b>${t}</b><span>Visits</span></div></div>
+       <div class="rp-leg">${rows}</div>
+     </div>
+   </div>
+   <div class="rp-card"><h3>EB3 Details</h3>
+     <div class="rp-chips"><div>New Clients<b>${n('ebNew')}</b></div><div>Previous Clients<b>${n('ebOld')}</b></div><div class="d">EB3 Total<b>${eb}</b></div></div>
+   </div>
+   <div class="rp-foot"><span>Edu Abroad Limited</span><span>Generated ${new Date().toLocaleDateString('en-GB')}</span></div>`;
+  try{
+    await Promise.all(['600 20px Fredoka','700 20px Nunito','800 20px Nunito'].map(f=>document.fonts.load(f)));
+    await document.fonts.ready;
+    await html2pdf().set({margin:0,filename:`Visitor-Report-${M[$('month').value]}-${$('year').value}.pdf`,
+      image:{type:'jpeg',quality:.98},
+      html2canvas:{scale:2,useCORS:true,scrollX:0,scrollY:0,windowWidth:794,width:794,height:1123},
+      jsPDF:{unit:'px',format:[794,1123],orientation:'portrait',hotfixes:['px_scaling']},
+      pagebreak:{mode:'avoid-all'}}).from(el).save();
+  }finally{btn.textContent='Download PDF'}
+};
+
+document.querySelector('header h1').innerHTML=[...'Monthly Visitor Report'].map((c,i)=>c===' '?' ':`<span style="animation-delay:${i*0.08}s">${c}</span>`).join('');
+function sparkle(btn){
+  const r=btn.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,cols=['#ffffff','#8fa8ea','#4a6fd8','#c5d3f7'];
+  for(let i=0;i<22;i++){const d=document.createElement('span');d.className='sp';d.style.background=cols[i%4];d.style.left=cx+'px';d.style.top=cy+'px';
+    document.body.appendChild(d);const a=Math.random()*Math.PI*2,dist=70+Math.random()*90;
+    d.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*dist}px,${Math.sin(a)*dist}px) scale(0)`,opacity:0}],{duration:800+Math.random()*400,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>d.remove()}
+}
+</script>
+</body>
+</html>
